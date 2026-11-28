@@ -1,0 +1,32 @@
+{
+  "dataset": "Diabetes Prediction 100K",
+  "samples": 100000,
+  "features": 8,
+  "source": "Kaggle - iammustafatz",
+  "download_path": "C:\\Users\\sahil\\.cache\\kagglehub\\datasets\\iammustafatz\\diabetes-prediction-dataset\\versions\\1",
+  "project_path": "data/diabetes_100k/diabetes_100k.csv",
+  "columns": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "smoking_history",
+    "bmi",
+    "HbA1c_level",
+    "blood_glucose_level",
+    "diabetes"
+  ],
+  "dtypes": {
+    "gender": "object",
+    "age": "float64",
+    "hypertension": "int64",
+    "heart_disease": "int64",
+    "smoking_history": "object",
+    "bmi": "float64",
+    "HbA1c_level": "float64",
+    "blood_glucose_level": "int64",
+    "diabetes": "int64"
+  },
+  "missing_values": 0,
+  "duplicates": 3854
+}

@@ -1,0 +1,77 @@
+{
+  "dataset": "Diabetes 100K",
+  "samples": 100000,
+  "features": [
+    "age",
+    "gender_encoded",
+    "bmi",
+    "hypertension",
+    "heart_disease",
+    "smoking_encoded",
+    "HbA1c_level",
+    "blood_glucose_level"
+  ],
+  "best_model_name": "RandomForest",
+  "test_metrics": {
+    "roc_auc": 0.9763021697203472,
+    "accuracy": 0.9252,
+    "f1": 0.6635177687809267,
+    "precision": 0.5371449380917699,
+    "recall": 0.8676470588235294
+  },
+  "feature_stats": {
+    "means": {
+      "age": 41.885856,
+      "gender_encoded": 0.41466,
+      "bmi": 27.3207671,
+      "hypertension": 0.07485,
+      "heart_disease": 0.03942,
+      "smoking_encoded": 2.17965,
+      "HbA1c_level": 5.527507,
+      "blood_glucose_level": 138.05806
+    },
+    "stds": {
+      "age": 22.51683987161702,
+      "gender_encoded": 0.4930309475024381,
+      "bmi": 6.636783416648368,
+      "hypertension": 0.26315047022891647,
+      "heart_disease": 0.1945930169980995,
+      "smoking_encoded": 1.8896591188931022,
+      "HbA1c_level": 1.0706720918835437,
+      "blood_glucose_level": 40.70813604870415
+    },
+    "min": {
+      "age": 0.08,
+      "gender_encoded": 0.0,
+      "bmi": 10.01,
+      "hypertension": 0.0,
+      "heart_disease": 0.0,
+      "smoking_encoded": 0.0,
+      "HbA1c_level": 3.5,
+      "blood_glucose_level": 80.0
+    },
+    "max": {
+      "age": 80.0,
+      "gender_encoded": 2.0,
+      "bmi": 95.69,
+      "hypertension": 1.0,
+      "heart_disease": 1.0,
+      "smoking_encoded": 5.0,
+      "HbA1c_level": 9.0,
+      "blood_glucose_level": 300.0
+    }
+  },
+  "gender_mapping": {
+    "0": "Female",
+    "1": "Male",
+    "2": "Other"
+  },
+  "smoking_mapping": {
+    "0": "No Info",
+    "1": "current",
+    "2": "ever",
+    "3": "former",
+    "4": "never",
+    "5": "not current"
+  }
+}

@@ -78,3 +78,22 @@ Thumbs.db
 
 # Large model files (use download script or Git LFS)
 models/optimized/final_model.joblib
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# IDE specific
+.vscode/settings.json
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/dictionaries
+.idea/shelf
+
+# OS specific
+.DS_Store
+Thumbs.db
+desktop.ini

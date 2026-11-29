@@ -116,7 +116,11 @@ model, metadata, encoders, config = load_model_artifacts(dataset_choice)
 
 st.sidebar.markdown("---")
 st.sidebar.markdown(f"**Active Model:** {metadata.get('best_model_name', 'RandomForest')}")
-st.sidebar.markdown(f"**Dataset:** {metadata.get('samples', 'N/A'):,} samples")
+samples = metadata.get('samples', 'N/A')
+if isinstance(samples, (int, float)):
+    st.sidebar.markdown(f"**Dataset:** {samples:,} samples")
+else:
+    st.sidebar.markdown(f"**Dataset:** {samples} samples")
 if 'test_metrics' in metadata:
     st.sidebar.markdown(f"**ROC-AUC:** {metadata['test_metrics'].get('roc_auc', metadata.get('test_results_calibrated', {}).get('roc_auc', 0)):.4f}")
 
@@ -261,7 +265,11 @@ with tab2:
     
     with col1:
         st.subheader("Dataset Statistics")
-        st.metric("Total Samples", f"{metadata.get('samples', metadata.get('samples_total', 'N/A')):,}")
+        samples = metadata.get('samples', metadata.get('samples_total', 'N/A'))
+        if isinstance(samples, (int, float)):
+            st.metric("Total Samples", f"{samples:,}")
+        else:
+            st.metric("Total Samples", str(samples))
         st.metric("Features", len(metadata.get('features', [])))
         st.metric("Model Type", metadata.get('best_model_name', 'RandomForest'))
     

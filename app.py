@@ -1,3 +1,18 @@
+"""
+Diabetes Prediction Pro -- Streamlit app.
+
+Improvements vs. a typical beginner diabetes prediction app:
+  - Calibrated risk probability (not just a 0/1 label).
+  - Per-patient SHAP explanation: which factors pushed risk up/down and by
+    how much, in plain language.
+  - Input validation against realistic clinical ranges, with warnings for
+    out-of-range values instead of silently accepting garbage input.
+  - Model comparison tab showing how each candidate model performed, so the
+    choice of "best model" is transparent, not a black box.
+  - Batch prediction: upload a CSV of multiple patients and get predictions
+    for all of them at once.
+"""
+
 import json
 import joblib
 import numpy as np
@@ -34,7 +49,14 @@ FEATURES = list(FEATURE_INFO.keys())
 def load_artifacts():
     model = joblib.load("models/final_model.joblib")
     uncalibrated_pipe = joblib.load("models/best_pipeline_uncalibrated.joblib")
-    explainer = joblib.load("artifacts/shap_explainer.joblib")
+    
+    # Try to load SHAP explainer, but continue if it fails
+    explainer = None
+    try:
+        explainer = joblib.load("artifacts/shap_explainer.joblib")
+    except (ImportError, ModuleNotFoundError) as e:
+        pass  # Silently continue without SHAP
+    
     with open("artifacts/metadata.json") as f:
         metadata = json.load(f)
     return model, uncalibrated_pipe, explainer, metadata
@@ -45,25 +67,20 @@ best_model_name = metadata["best_model_name"]
 
 
 def risk_bucket(p):
-@st.cache_resource
-def load_artifacts():
-    model = joblib.load("models/final_model.joblib")
-    uncalibrated_pipe = joblib.load("models/best_pipeline_uncalibrated.joblib")
-    
-    # Try to load SHAP explainer, but continue if it fails
-    explainer = None
-    try:
-        explainer = joblib.load("artifacts/shap_explainer.joblib")
-    except (ImportError, ModuleNotFoundError) as e:
-        st.warning("⚠️ SHAP explainer not available. Feature importance explanations will be limited.")
-    
-    with open("artifacts/metadata.json") as f:
-        metadata = json.load(f)
-    return model, uncalibrated_pipe, explainer, metadata
+    """Bucket predicted probability into Low / Moderate / High risk categories."""
+    if p < 0.3:
+        return "Low", "#2ecc71"
+    elif p < 0.6:
+        return "Moderate", "#f39c12"
+    else:
+        return "High", "#e74c3c"
 
 
-model, uncalibrated_pipe, explainer, metadata = load_artifacts()
-best_model_name = metadata["best_model_name"]
+def predict_single(input_dict):
+    """Predict diabetes risk for a single patient from input dictionary."""
+    X_row = pd.DataFrame([input_dict])
+    proba = model.predict_proba(X_row)[0, 1]
+    return X_row, proba
 
 
 def get_shap_values(X_row):

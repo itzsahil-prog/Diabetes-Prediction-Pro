@@ -1,18 +1,3 @@
-"""
-Diabetes Prediction Pro -- Streamlit app.
-
-Improvements vs. a typical beginner diabetes prediction app:
-  - Calibrated risk probability (not just a 0/1 label).
-  - Per-patient SHAP explanation: which factors pushed risk up/down and by
-    how much, in plain language.
-  - Input validation against realistic clinical ranges, with warnings for
-    out-of-range values instead of silently accepting garbage input.
-  - Model comparison tab showing how each candidate model performed, so the
-    choice of "best model" is transparent, not a black box.
-  - Batch prediction: upload a CSV of multiple patients and get predictions
-    for all of them at once.
-"""
-
 import json
 import joblib
 import numpy as np
@@ -60,23 +45,33 @@ best_model_name = metadata["best_model_name"]
 
 
 def risk_bucket(p):
-    if p < 0.30:
-        return "Low", "#2ecc71"
-    elif p < 0.60:
-        return "Moderate", "#f39c12"
-    else:
-        return "High", "#e74c3c"
+@st.cache_resource
+def load_artifacts():
+    model = joblib.load("models/final_model.joblib")
+    uncalibrated_pipe = joblib.load("models/best_pipeline_uncalibrated.joblib")
+    
+    # Try to load SHAP explainer, but continue if it fails
+    explainer = None
+    try:
+        explainer = joblib.load("artifacts/shap_explainer.joblib")
+    except (ImportError, ModuleNotFoundError) as e:
+        st.warning("⚠️ SHAP explainer not available. Feature importance explanations will be limited.")
+    
+    with open("artifacts/metadata.json") as f:
+        metadata = json.load(f)
+    return model, uncalibrated_pipe, explainer, metadata
 
 
-def predict_single(input_dict):
-    X = pd.DataFrame([input_dict])[FEATURES]
-    proba = model.predict_proba(X)[0, 1]
-    return X, proba
+model, uncalibrated_pipe, explainer, metadata = load_artifacts()
+best_model_name = metadata["best_model_name"]
 
 
 def get_shap_values(X_row):
     """Return SHAP values for a single transformed row, robust to the
     different explainer types depending on which model won training."""
+    if explainer is None:
+        return None, None, None
+    
     imputer = uncalibrated_pipe.named_steps["imputer"]
     scaler = uncalibrated_pipe.named_steps["scaler"]
     X_transformed = pd.DataFrame(
@@ -177,19 +172,23 @@ with tab1:
 
         with c2:
             shap_vals, base_value, X_transformed = get_shap_values(X_row)
-            shap_fig = render_shap_chart(
-                shap_vals, base_value, FEATURES, X_row.iloc[0].values
-            )
-            st.plotly_chart(shap_fig, use_container_width=True)
+            if shap_vals is not None:
+                shap_fig = render_shap_chart(
+                    shap_vals, base_value, FEATURES, X_row.iloc[0].values
+                )
+                st.plotly_chart(shap_fig, use_container_width=True)
+            else:
+                st.info("📊 Feature importance explanation not available (SHAP explainer not loaded)")
 
         st.subheader("Interpretation")
-        top_idx = np.argsort(np.abs(shap_vals))[::-1][:3]
-        bullets = []
-        for i in top_idx:
-            feat = FEATURES[i]
-            direction = "increased" if shap_vals[i] > 0 else "decreased"
-            bullets.append(f"- **{FEATURE_INFO[feat]['label']}** ({input_dict[feat]}) {direction} the predicted risk")
-        st.markdown("\n".join(bullets))
+        if shap_vals is not None:
+            top_idx = np.argsort(np.abs(shap_vals))[::-1][:3]
+            bullets = []
+            for i in top_idx:
+                feat = FEATURES[i]
+                direction = "increased" if shap_vals[i] > 0 else "decreased"
+                bullets.append(f"- **{FEATURE_INFO[feat]['label']}** ({input_dict[feat]}) {direction} the predicted risk")
+            st.markdown("\n".join(bullets))
         st.info(
             f"This patient's calibrated predicted probability of diabetes is "
             f"**{proba*100:.1f}%**, classified as **{bucket} risk**. "

@@ -29,7 +29,7 @@ ipykernel>=6.25.1
 
 # Data exploration
 pandas-profiling>=3.6.6
-sweetviz>=2.2.1
+sweetviz>=2.3.3
 
 # Model monitoring
 evidently>=0.4.3

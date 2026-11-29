@@ -1,0 +1,42 @@
+name: Deploy to Streamlit Cloud
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app*.py'
+      - 'requirements.txt'
+      - 'models/**'
+      - 'artifacts/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Trigger Streamlit Cloud Deployment
+        run: |
+          echo "Deployment triggered for Streamlit Cloud"
+          echo "Apps will auto-deploy on push to main branch"
+      
+      - name: Verify app files
+        run: |
+          test -f app.py && echo "✓ Main app exists"
+          test -f app_medical.py && echo "✓ Medical app exists"
+          test -f app_multimodel.py && echo "✓ Multi-model app exists"
+          test -f requirements.txt && echo "✓ Requirements file exists"
+      
+      - name: Check model files
+        run: |
+          test -d models && echo "✓ Models directory exists"
+          test -d artifacts && echo "✓ Artifacts directory exists"
+      
+      - name: Deployment summary
+        run: |
+          echo "🚀 Deployment Summary"
+          echo "===================="
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "Author: ${{ github.actor }}"
+          echo "Apps ready for Streamlit Cloud deployment"

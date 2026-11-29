@@ -234,12 +234,12 @@ st.markdown("""
 # MODEL CONFIGURATIONS
 # =============================================================================
 DATASETS = {
-    "Advanced AI Ensemble (Recommended)": {
-        "model_path": "models/optimized/final_model.joblib",
-        "scaler_path": "models/optimized/scaler.joblib",
-        "gender_encoder": "models/optimized/gender_encoder.joblib",
-        "smoking_encoder": "models/optimized/smoking_encoder.joblib",
-        "metadata_path": "models/optimized/metadata.json",
+    "Standard Clinical Model": {
+        "model_path": "models/diabetes_100k/final_model.joblib",
+        "scaler_path": "models/diabetes_100k/scaler.joblib",
+        "gender_encoder": "models/diabetes_100k/gender_encoder.joblib",
+        "smoking_encoder": "models/diabetes_100k/smoking_encoder.joblib",
+        "metadata_path": "models/diabetes_100k/metadata.json",
         "features": ['gender', 'age', 'hypertension', 'heart_disease', 'smoking_history', 
                     'bmi', 'HbA1c_level', 'blood_glucose_level'],
         "feature_info": {
@@ -254,12 +254,12 @@ DATASETS = {
         },
         "type": "diabetes_100k"
     },
-    "Standard Clinical Model": {
-        "model_path": "models/diabetes_100k/final_model.joblib",
-        "scaler_path": "models/diabetes_100k/scaler.joblib",
-        "gender_encoder": "models/diabetes_100k/gender_encoder.joblib",
-        "smoking_encoder": "models/diabetes_100k/smoking_encoder.joblib",
-        "metadata_path": "models/diabetes_100k/metadata.json",
+    "Advanced AI Ensemble (Train Locally)": {
+        "model_path": "models/optimized/final_model.joblib",
+        "scaler_path": "models/optimized/scaler.joblib",
+        "gender_encoder": "models/optimized/gender_encoder.joblib",
+        "smoking_encoder": "models/optimized/smoking_encoder.joblib",
+        "metadata_path": "models/optimized/metadata.json",
         "features": ['gender', 'age', 'hypertension', 'heart_disease', 'smoking_history', 
                     'bmi', 'HbA1c_level', 'blood_glucose_level'],
         "feature_info": {
@@ -280,7 +280,19 @@ DATASETS = {
 def load_model_pipeline(dataset_name):
     """Load model, scaler, encoders, and metadata"""
     config = DATASETS[dataset_name]
-    model = joblib.load(config["model_path"])
+    
+    # Try to load the model, fall back to Standard model if optimized not available
+    try:
+        model = joblib.load(config["model_path"])
+    except FileNotFoundError:
+        if "Advanced AI Ensemble" in dataset_name:
+            st.warning("⚠️ Optimized model not available. Using Standard Clinical Model instead. Train locally with: `python train_optimized_model.py`")
+            # Fall back to Standard model
+            config = DATASETS["Standard Clinical Model"]
+            model = joblib.load(config["model_path"])
+        else:
+            raise
+    
     with open(config["metadata_path"], 'r') as f:
         metadata = json.load(f)
     extras = {

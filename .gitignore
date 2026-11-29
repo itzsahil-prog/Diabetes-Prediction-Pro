@@ -75,3 +75,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Large model files (use download script or Git LFS)
+models/optimized/final_model.joblib

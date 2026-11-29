@@ -1,0 +1,46 @@
+{
+  "model_name": "Optimized Ensemble (Calibrated)",
+  "model_type": "VotingClassifier + IsotonicCalibration",
+  "base_models": [
+    "XGBoost",
+    "LightGBM",
+    "CatBoost",
+    "RandomForest",
+    "GradientBoosting"
+  ],
+  "features": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "smoking_history",
+    "bmi",
+    "HbA1c_level",
+    "blood_glucose_level"
+  ],
+  "num_features": 8,
+  "samples_total": 100000,
+  "samples_train": 80000,
+  "samples_test": 20000,
+  "training_date": "2026-11-29T08:56:17.545695",
+  "test_metrics": {
+    "accuracy": 0.97205,
+    "precision": 0.9726594863297432,
+    "recall": 0.6905882352941176,
+    "f1_score": 0.8077055383556931,
+    "roc_auc": 0.9788326100932176
+  },
+  "confusion_matrix": {
+    "tn": 18267,
+    "fp": 33,
+    "fn": 526,
+    "tp": 1174
+  },
+  "model_weights": {
+    "XGBoost": 0.20002681624500826,
+    "LightGBM": 0.2002526180580783,
+    "CatBoost": 0.200186758785175,
+    "RandomForest": 0.19949357695791922,
+    "GradientBoosting": 0.2000402299538193
+  }
+}

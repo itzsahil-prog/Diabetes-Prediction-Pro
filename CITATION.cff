@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Diabetes Prediction Pro: Machine Learning System for Diabetes Risk Assessment"
+version: 1.0.0
+date-released: 2026-11-13
+url: "https://github.com/itzsahil-prog/Diabetes-Prediction-Pro"
+repository-code: "https://github.com/itzsahil-prog/Diabetes-Prediction-Pro"
+license: MIT
+authors:
+  - family-names: "Diabetes Prediction Team"
+    affiliation: "Open Source"
+keywords:
+  - machine-learning
+  - diabetes
+  - healthcare
+  - prediction
+  - xgboost
+  - streamlit
+  - medical-ai
+abstract: "A comprehensive machine learning system for predicting diabetes risk using clinical measurements. The system achieves 97.88% ROC-AUC score with XGBoost classifier and provides interpretable predictions through SHAP values. Includes multiple Streamlit interfaces optimized for different user personas (medical professionals, researchers, general users)."
